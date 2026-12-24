@@ -114,6 +114,12 @@
             margin-bottom: 6px;
         }
 
+        .file-hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin: -8px 0 12px;
+        }
+
         input[type="file"],
         input[type="text"] {
             width: 100%;
@@ -321,11 +327,15 @@
         </div>
 
         <div class="card">
-            <label for="followersFile">1. Upload <code>followers_1.json</code></label>
-            <input type="file" id="followersFile" accept=".json">
+            <label for="followersFile">1. Upload <code>followers_1.json</code>, <code>followers_2.json</code>,
+                dst.</label>
+            <input type="file" id="followersFile" accept=".json" multiple>
+            <div class="file-hint" id="followersCountHint">Bisa pilih banyak file sekaligus (tahan Ctrl / blok semua).
+            </div>
 
             <label for="followingFile">2. Upload <code>following.json</code></label>
-            <input type="file" id="followingFile" accept=".json">
+            <input type="file" id="followingFile" accept=".json" multiple>
+            <div class="file-hint" id="followingCountHint">Kalau file following juga kepisah, pilih semuanya aja.</div>
 
             <label for="prevSnapshotFile">3. Snapshot lama (opsional)</label>
             <input type="file" id="prevSnapshotFile" accept=".json">
@@ -382,8 +392,10 @@
                 <li>Buka IG lo, masuk ke <strong>Pusat Akun → Informasi & izin → Unduh informasi</strong>.</li>
                 <li>Pilih <strong>Pengikut & mengikuti</strong>, formatnya ganti ke <strong>JSON</strong>, terus tunggu
                     sampai file-nya kelar di-download.</li>
-                <li>Ekstrak ZIP-nya, ambil <code>followers_1.json</code> sama <code>following.json</code>.</li>
-                <li>Upload kedua file itu di sini, klik <strong>Gas Cek Sekarang</strong>, beres.</li>
+                <li>Ekstrak ZIP-nya, ambil <strong>semua</strong> file <code>followers_1.json</code>,
+                    <code>followers_2.json</code>, dst. sama <code>following.json</code>.</li>
+                <li>Di kotak upload, lo bisa langsung blok/pilih banyak file sekaligus. Klik <strong>Gas Cek
+                        Sekarang</strong>, beres.</li>
                 <li>Mau tau siapa yang tiba-tiba unfollow minggu depan? Klik <strong>Simpan Snapshot</strong> hari ini,
                     nanti bandingin lagi.</li>
             </ol>
@@ -416,6 +428,24 @@
             }
         });
 
+        const followersInput = document.getElementById("followersFile");
+        const followingInput = document.getElementById("followingFile");
+        const followersCountHint = document.getElementById("followersCountHint");
+        const followingCountHint = document.getElementById("followingCountHint");
+
+        followersInput.addEventListener("change", () => {
+            const n = followersInput.files.length;
+            followersCountHint.textContent = n > 0
+                ? `${n} file followers dipilih.`
+                : "Bisa pilih banyak file sekaligus (tahan Ctrl / blok semua).";
+        });
+        followingInput.addEventListener("change", () => {
+            const n = followingInput.files.length;
+            followingCountHint.textContent = n > 0
+                ? `${n} file following dipilih.`
+                : "Kalau file following juga kepisah, pilih semuanya aja.";
+        });
+
         const btnCek = document.getElementById("btnCek");
         const hasilSection = document.getElementById("hasilSection");
         const resultList = document.getElementById("resultList");
@@ -429,14 +459,25 @@
         let activeTab = "notBack";
         let lists = { notBack: [], mutual: [], unfollowedDiff: [], newFollowers: [] };
 
+        function normalizeUsername(u) {
+            if (!u || typeof u !== "string") return "";
+            return u.trim().toLowerCase().replace(/^@/, "");
+        }
+
         function extractFollowers(data) {
             const arr = Array.isArray(data) ? data : (data.relationships_followers || []);
-            return arr.map(item => item.string_list_data?.[0]?.value || item.title).filter(Boolean);
+            return arr
+                .map(item => item.string_list_data?.[0]?.value || item.title)
+                .map(normalizeUsername)
+                .filter(Boolean);
         }
 
         function extractFollowing(data) {
             const arr = Array.isArray(data) ? data : (data.relationships_following || []);
-            return arr.map(item => item.title || item.string_list_data?.[0]?.value).filter(Boolean);
+            return arr
+                .map(item => item.title || item.string_list_data?.[0]?.value)
+                .map(normalizeUsername)
+                .filter(Boolean);
         }
 
         function readJsonFile(file) {
@@ -448,6 +489,15 @@
                 };
                 reader.readAsText(file);
             });
+        }
+
+        async function readMultipleFiles(fileList, extractor) {
+            const all = [];
+            for (const file of fileList) {
+                const raw = await readJsonFile(file);
+                all.push(...extractor(raw));
+            }
+            return [...new Set(all)];
         }
 
         function updateSnapshotInfo() {
@@ -465,22 +515,23 @@
         }
 
         function computeDiffs(followers, prevFollowers) {
-            if (!Array.isArray(prevFollowers) || prevFollowers.length === 0) {
+            const normPrev = [...new Set((prevFollowers || []).map(normalizeUsername).filter(Boolean))];
+            if (normPrev.length === 0) {
                 lists.unfollowedDiff = [];
                 lists.newFollowers = [];
                 document.getElementById("countUnfollowedDiff").textContent = "0";
                 return;
             }
-            const prevSet = new Set(prevFollowers);
+            const prevSet = new Set(normPrev);
             const currSet = new Set(followers);
-            lists.unfollowedDiff = prevFollowers.filter(u => !currSet.has(u));
+            lists.unfollowedDiff = normPrev.filter(u => !currSet.has(u));
             lists.newFollowers = followers.filter(u => !prevSet.has(u));
             document.getElementById("countUnfollowedDiff").textContent = lists.unfollowedDiff.length;
         }
 
         function renderActiveList() {
             const q = searchInput.value.trim().toLowerCase().replace(/^@/, "");
-            const users = (lists[activeTab] || []).filter(u => u.toLowerCase().includes(q));
+            const users = (lists[activeTab] || []).filter(u => u.includes(q));
             if (!users.length) {
                 resultList.innerHTML = "<p style='text-align:center;color:#9898a8;'>Kosong nih di tab ini.</p>";
                 return;
@@ -511,18 +562,18 @@
         });
 
         btnCek.addEventListener("click", async () => {
-            const f1 = document.getElementById("followersFile").files[0];
-            const f2 = document.getElementById("followingFile").files[0];
+            const f1List = followersInput.files;
+            const f2List = followingInput.files;
             const fPrev = document.getElementById("prevSnapshotFile").files[0];
 
-            if (!f1 || !f2) {
-                alert("Upload dulu dua file JSON-nya bro.");
+            if (!f1List.length || !f2List.length) {
+                alert("Upload dulu file followers sama following-nya bro.");
                 return;
             }
 
             try {
-                const followers = [...new Set(extractFollowers(await readJsonFile(f1)))];
-                const following = [...new Set(extractFollowing(await readJsonFile(f2)))];
+                const followers = await readMultipleFiles(f1List, extractFollowers);
+                const following = await readMultipleFiles(f2List, extractFollowing);
                 currentFollowers = followers;
 
                 const followersSet = new Set(followers);
@@ -548,7 +599,7 @@
                 hasilSection.classList.remove("hidden");
                 renderActiveList();
             } catch {
-                alert("File JSON-nya bermasalah atau formatnya beda.");
+                alert("Ada file JSON yang bermasalah atau formatnya beda.");
             }
         });
 
@@ -566,4 +617,4 @@
     </script>
 </body>
 
-</html>s
+</html>
