@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IG Checker — BY GERRY</title>
+    <style>
+        :root {
+            --bg: #0b0b10;
+            --card: rgba(24, 24, 34, 0.85);
+            --border: rgba(255, 255, 255, 0.09);
+            --pink: #ff4fa3;
+            --pink-2: #ff8bc4;
+            --text: #f4f4f8;
+            --muted: #9898a8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 60px;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 15% 10%, rgba(255, 79, 163, 0.22), transparent 45%),
+                radial-gradient(circle at 85% 0%, rgba(120, 80, 255, 0.16), transparent 40%),
+                var(--bg);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 79, 163, 0.14);
+            border: 1px solid rgba(255, 79, 163, 0.35);
+            color: var(--pink-2);
+        }
+
+        .btn-guide {
+            width: auto;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .btn-guide:hover {
+            border-color: var(--pink);
+            color: #fff;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #fff, var(--pink-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #d4d4e0;
+            margin-bottom: 6px;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--pink);
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, var(--pink), #d82b7e);
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.ghost {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border);
+            color: #ddd;
+            font-size: 12px;
+            padding: 9px 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .stat .num {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .stat .lbl {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            padding: 9px;
+            border-radius: 11px;
+        }
+
+        .tab.active {
+            background: rgba(255, 79, 163, 0.2);
+            border-color: rgba(255, 79, 163, 0.6);
+            color: #fff;
+        }
+
+        .list {
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 14px;
+        }
+
+        .row a {
+            color: var(--pink-2);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin: -4px 0 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Modal Cara Pake */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 480px;
+            background: #171722;
+            border: 1px solid rgba(255, 79, 163, 0.35);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal h2 {
+            margin: 0 0 10px;
+            font-size: 18px;
+            color: var(--pink-2);
+        }
+
+        .modal ol {
+            margin: 0 0 14px;
+            padding-left: 18px;
+            font-size: 13px;
+            line-height: 1.65;
+            color: #e4e4ee;
+        }
+
+        .modal .note {
+            font-size: 12px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+
+        /* Watermark */
+        .watermark {
+            position: fixed;
+            right: 14px;
+            bottom: 12px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.28);
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="top-bar">
+            <div class="brand">BY GERRY</div>
+            <button class="btn-guide" id="btnOpenGuide" type="button">Cara Pake</button>
+        </div>
+
+        <div class="hero">
+            <h1>IG Checker</h1>
+            <p>Cek siapa yang gak follback, mutualan, sama unfollow baru — lokal di browser.</p>
+        </div>
+
+        <div class="card">
+            <label for="followersFile">1. Upload <code>followers_1.json</code></label>
+            <input type="file" id="followersFile" accept=".json">
+
+            <label for="followingFile">2. Upload <code>following.json</code></label>
+            <input type="file" id="followingFile" accept=".json">
+
+            <label for="prevSnapshotFile">3. Snapshot lama (opsional)</label>
+            <input type="file" id="prevSnapshotFile" accept=".json">
+
+            <button id="btnCek" type="button">Gas Cek Sekarang</button>
+        </div>
+
+        <div id="hasilSection" class="hidden">
+            <div class="stats">
+                <div class="stat">
+                    <div class="num" id="countFollowers">0</div>
+                    <div class="lbl">Followers</div>
+                </div>
+                <div class="stat">
+                    <div class="num" id="countFollowing">0</div>
+                    <div class="lbl">Following</div>
+                </div>
+                <div class="stat">
+                    <div class="num" id="countNotBack">0</div>
+                    <div class="lbl">Gak Follback</div>
+                </div>
+                <div class="stat">
+                    <div class="num" id="countUnfollowedDiff">0</div>
+                    <div class="lbl">Unfollow Baru</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="grid-2" style="margin-bottom: 8px;">
+                    <button class="ghost" id="btnSaveSnapshot" type="button">Simpan Snapshot</button>
+                    <button class="ghost" id="btnResetSnapshot" type="button">Hapus Snapshot</button>
+                </div>
+                <p class="hint" id="snapshotInfo">Belum ada snapshot tersimpan.</p>
+
+                <input type="text" id="searchInput" placeholder="Cari @username...">
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="notBack" type="button">Gak Follback</button>
+                    <button class="tab" data-tab="mutual" type="button">Mutualan</button>
+                    <button class="tab" data-tab="unfollowedDiff" type="button">Unfollow Baru</button>
+                    <button class="tab" data-tab="newFollowers" type="button">Follow Baru</button>
+                </div>
+
+                <div class="list" id="resultList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cara Pake -->
+    <div class="modal-backdrop" id="guideModal" aria-hidden="true">
+        <div class="modal">
+            <h2>Cara Pake Web Ini</h2>
+            <ol>
+                <li>Buka IG lo, masuk ke <strong>Pusat Akun → Informasi & izin → Unduh informasi</strong>.</li>
+                <li>Pilih <strong>Pengikut & mengikuti</strong>, formatnya ganti ke <strong>JSON</strong>, terus tunggu
+                    sampai file-nya kelar di-download.</li>
+                <li>Ekstrak ZIP-nya, ambil <code>followers_1.json</code> sama <code>following.json</code>.</li>
+                <li>Upload kedua file itu di sini, klik <strong>Gas Cek Sekarang</strong>, beres.</li>
+                <li>Mau tau siapa yang tiba-tiba unfollow minggu depan? Klik <strong>Simpan Snapshot</strong> hari ini,
+                    nanti bandingin lagi.</li>
+            </ol>
+            <div class="note">
+                Santai, gak minta password sama sekali. Semua diproses langsung di browser lo, gak ngirim data ke
+                mana-mana.
+            </div>
+            <button id="btnCloseGuide" type="button">Sip, Paham</button>
+        </div>
+    </div>
+
+    <div class="watermark">BY GERRY</div>
+
+    <script>
+        const STORAGE_KEY = "ig_followers_snapshot_v1";
+
+        const guideModal = document.getElementById("guideModal");
+        document.getElementById("btnOpenGuide").addEventListener("click", () => {
+            guideModal.classList.add("open");
+            guideModal.setAttribute("aria-hidden", "false");
+        });
+        document.getElementById("btnCloseGuide").addEventListener("click", () => {
+            guideModal.classList.remove("open");
+            guideModal.setAttribute("aria-hidden", "true");
+        });
+        guideModal.addEventListener("click", (e) => {
+            if (e.target === guideModal) {
+                guideModal.classList.remove("open");
+                guideModal.setAttribute("aria-hidden", "true");
+            }
+        });
+
+        const btnCek = document.getElementById("btnCek");
+        const hasilSection = document.getElementById("hasilSection");
+        const resultList = document.getElementById("resultList");
+        const searchInput = document.getElementById("searchInput");
+        const snapshotInfo = document.getElementById("snapshotInfo");
+        const btnSaveSnapshot = document.getElementById("btnSaveSnapshot");
+        const btnResetSnapshot = document.getElementById("btnResetSnapshot");
+        const tabButtons = document.querySelectorAll(".tab");
+
+        let currentFollowers = [];
+        let activeTab = "notBack";
+        let lists = { notBack: [], mutual: [], unfollowedDiff: [], newFollowers: [] };
+
+        function extractFollowers(data) {
+            const arr = Array.isArray(data) ? data : (data.relationships_followers || []);
+            return arr.map(item => item.string_list_data?.[0]?.value || item.title).filter(Boolean);
+        }
+
+        function extractFollowing(data) {
+            const arr = Array.isArray(data) ? data : (data.relationships_following || []);
+            return arr.map(item => item.title || item.string_list_data?.[0]?.value).filter(Boolean);
+        }
+
+        function readJsonFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try { resolve(JSON.parse(e.target.result)); }
+                    catch (err) { reject(err); }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        function updateSnapshotInfo() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) {
+                snapshotInfo.textContent = "Belum ada snapshot tersimpan.";
+                return;
+            }
+            try {
+                const parsed = JSON.parse(saved);
+                snapshotInfo.textContent = `Snapshot: ${parsed.followers.length} followers (${new Date(parsed.savedAt).toLocaleString("id-ID")})`;
+            } catch {
+                snapshotInfo.textContent = "Snapshot tersimpan.";
+            }
+        }
+
+        function computeDiffs(followers, prevFollowers) {
+            if (!Array.isArray(prevFollowers) || prevFollowers.length === 0) {
+                lists.unfollowedDiff = [];
+                lists.newFollowers = [];
+                document.getElementById("countUnfollowedDiff").textContent = "0";
+                return;
+            }
+            const prevSet = new Set(prevFollowers);
+            const currSet = new Set(followers);
+            lists.unfollowedDiff = prevFollowers.filter(u => !currSet.has(u));
+            lists.newFollowers = followers.filter(u => !prevSet.has(u));
+            document.getElementById("countUnfollowedDiff").textContent = lists.unfollowedDiff.length;
+        }
+
+        function renderActiveList() {
+            const q = searchInput.value.trim().toLowerCase().replace(/^@/, "");
+            const users = (lists[activeTab] || []).filter(u => u.toLowerCase().includes(q));
+            if (!users.length) {
+                resultList.innerHTML = "<p style='text-align:center;color:#9898a8;'>Kosong nih di tab ini.</p>";
+                return;
+            }
+            resultList.innerHTML = users.map(u => `
+        <div class="row">
+          <span>@${u}</span>
+          <a href="https://instagram.com/${u}" target="_blank" rel="noopener">Cek IG ↗</a>
+        </div>
+      `).join("");
+        }
+
+        btnSaveSnapshot.addEventListener("click", () => {
+            if (!currentFollowers.length) return;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                savedAt: new Date().toISOString(),
+                followers: currentFollowers
+            }));
+            updateSnapshotInfo();
+            alert("Snapshot kesimpen.");
+        });
+
+        btnResetSnapshot.addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEY);
+            updateSnapshotInfo();
+            computeDiffs(currentFollowers, []);
+            renderActiveList();
+        });
+
+        btnCek.addEventListener("click", async () => {
+            const f1 = document.getElementById("followersFile").files[0];
+            const f2 = document.getElementById("followingFile").files[0];
+            const fPrev = document.getElementById("prevSnapshotFile").files[0];
+
+            if (!f1 || !f2) {
+                alert("Upload dulu dua file JSON-nya bro.");
+                return;
+            }
+
+            try {
+                const followers = [...new Set(extractFollowers(await readJsonFile(f1)))];
+                const following = [...new Set(extractFollowing(await readJsonFile(f2)))];
+                currentFollowers = followers;
+
+                const followersSet = new Set(followers);
+                lists.notBack = following.filter(u => !followersSet.has(u));
+                lists.mutual = following.filter(u => followersSet.has(u));
+
+                let prevFollowers = [];
+                if (fPrev) {
+                    const prevRaw = await readJsonFile(fPrev);
+                    prevFollowers = Array.isArray(prevRaw) ? prevRaw : (prevRaw.followers || extractFollowers(prevRaw));
+                } else {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) prevFollowers = JSON.parse(saved).followers || [];
+                }
+
+                computeDiffs(followers, prevFollowers);
+
+                document.getElementById("countFollowers").textContent = followers.length;
+                document.getElementById("countFollowing").textContent = following.length;
+                document.getElementById("countNotBack").textContent = lists.notBack.length;
+
+                updateSnapshotInfo();
+                hasilSection.classList.remove("hidden");
+                renderActiveList();
+            } catch {
+                alert("File JSON-nya bermasalah atau formatnya beda.");
+            }
+        });
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                tabButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeTab = btn.dataset.tab;
+                renderActiveList();
+            });
+        });
+
+        searchInput.addEventListener("input", renderActiveList);
+        updateSnapshotInfo();
+    </script>
+</body>
+
+</html>s
