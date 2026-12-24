@@ -146,6 +146,12 @@
       margin-bottom: 12px;
     }
     .option-row input { margin: 0; width: auto; }
+    .debug-line {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -291,7 +297,7 @@
     <div class="card">
       <label for="followersFile">1. Upload <code>followers_1.json</code>, <code>followers_2.json</code>, dst.</label>
       <input type="file" id="followersFile" accept=".json" multiple>
-      <div class="file-hint" id="followersCountHint">Bisa pilih banyak file sekaligus (blok semua).</div>
+      <div class="file-hint" id="followersCountHint">Blok semua file followers yang ada biar gak ada yang ke-skip.</div>
 
       <label for="followingFile">2. Upload <code>following.json</code> (atau <code>following_*.json</code>)</label>
       <input type="file" id="followingFile" accept=".json" multiple>
@@ -306,6 +312,7 @@
       </label>
 
       <button id="btnCek" type="button">Gas Cek Sekarang</button>
+      <div class="debug-line" id="debugInfo"></div>
     </div>
 
     <div id="hasilSection" class="hidden">
@@ -381,18 +388,15 @@
     const followersCountHint = document.getElementById("followersCountHint");
     const followingCountHint = document.getElementById("followingCountHint");
     const hideDeletedCheckbox = document.getElementById("hideDeleted");
+    const debugInfo = document.getElementById("debugInfo");
 
     followersInput.addEventListener("change", () => {
       const n = followersInput.files.length;
-      followersCountHint.textContent = n > 0
-        ? `${n} file followers dipilih.`
-        : "Bisa pilih banyak file sekaligus (blok semua).";
+      followersCountHint.textContent = n > 0 ? `${n} file followers dipilih.` : "Blok semua file followers yang ada biar gak ada yang ke-skip.";
     });
     followingInput.addEventListener("change", () => {
       const n = followingInput.files.length;
-      followingCountHint.textContent = n > 0
-        ? `${n} file following dipilih.`
-        : "Kalau kepecah beberapa file, pilih semuanya aja.";
+      followingCountHint.textContent = n > 0 ? `${n} file following dipilih.` : "Kalau kepecah beberapa file, pilih semuanya aja.";
     });
 
     const btnCek = document.getElementById("btnCek");
@@ -421,45 +425,38 @@
       return match ? normalizeUsername(match[1]) : "";
     }
 
-    function extractEntries(data, preferredKeys = []) {
+    function extractEntries(data, order = ["value", "title", "href"]) {
       const root = Array.isArray(data)
         ? data
-        : (
-            data?.relationships_followers ??
-            data?.relationships_following ??
-            []
-          );
+        : (data?.relationships_followers ?? data?.relationships_following ?? []);
 
       const results = [];
       for (const item of root) {
         if (!item || typeof item !== "object") continue;
-
         const sld = Array.isArray(item.string_list_data) ? item.string_list_data[0] : null;
 
         let found = "";
-        if (sld?.value) found = normalizeUsername(sld.value);
-        if (!found) {
-          for (const key of preferredKeys) {
-            if (item[key]) {
-              found = normalizeUsername(item[key]);
-              break;
-            }
+        for (const key of order) {
+          if (key === "value" && sld?.value) {
+            found = normalizeUsername(sld.value);
+          } else if (key === "title" && item.title) {
+            found = normalizeUsername(item.title);
+          } else if (key === "href") {
+            found = extractUsernameFromHref(sld?.href) || extractUsernameFromHref(item.href);
           }
+          if (found) break;
         }
-        if (!found && sld?.href) found = extractUsernameFromHref(sld.href);
-        if (!found && item.href) found = extractUsernameFromHref(item.href);
-
         if (found) results.push(found);
       }
       return results;
     }
 
     function extractFollowers(data) {
-      return extractEntries(data, ["title"]);
+      return extractEntries(data, ["value", "href", "title"]);
     }
 
     function extractFollowing(data) {
-      return extractEntries(data, ["title"]);
+      return extractEntries(data, ["title", "value", "href"]);
     }
 
     function readJsonFile(file) {
@@ -518,6 +515,7 @@
       document.getElementById("countNotBack").textContent = lists.notBack.length;
       document.getElementById("countUnfollowedDiff").textContent = lists.unfollowedDiff.length;
 
+      debugInfo.textContent = `Parsed: ${followersInput.files.length} file followers (${followers.length} user) • ${followingInput.files.length} file following (${following.length} user)`;
       renderActiveList();
     }
 
@@ -566,14 +564,11 @@
       try {
         currentFollowers = await readMultipleFiles(f1List, extractFollowers);
         currentFollowing = await readMultipleFiles(f2List, extractFollowing);
-        console.log("followers:", currentFollowers.length, "following:", currentFollowing.length);
 
         currentPrevFollowers = [];
         if (fPrev) {
           const prevRaw = await readJsonFile(fPrev);
-          currentPrevFollowers = Array.isArray(prevRaw)
-            ? prevRaw
-            : (prevRaw.followers || extractFollowers(prevRaw));
+          currentPrevFollowers = Array.isArray(prevRaw) ? prevRaw : (prevRaw.followers || extractFollowers(prevRaw));
         } else {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved) currentPrevFollowers = JSON.parse(saved).followers || [];
